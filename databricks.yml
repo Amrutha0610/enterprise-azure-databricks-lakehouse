@@ -1,0 +1,28 @@
+# Databricks bundle. Not deployed: see docs/azure_deployment.md for steps and cost notes.
+bundle:
+  name: retail-lakehouse
+
+include:
+  - databricks/resources/*.yml
+
+variables:
+  storage_account:
+    description: ADLS Gen2 account that holds the "lake" container
+  node_type:
+    description: VM size for the single-node job cluster
+    default: Standard_D4ds_v5
+
+artifacts:
+  retail_lakehouse:
+    type: whl
+    build: python -m build --wheel
+    path: .
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}

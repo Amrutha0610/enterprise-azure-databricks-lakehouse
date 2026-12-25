@@ -1,0 +1,22 @@
+{
+  "name": "ds_source_folder",
+  "properties": {
+    "type": "Binary",
+    "linkedServiceName": {
+      "referenceName": "ls_source_storage",
+      "type": "LinkedServiceReference",
+      "parameters": { "accountName": "@dataset().accountName" }
+    },
+    "parameters": {
+      "accountName": { "type": "String" },
+      "folderPath": { "type": "String" }
+    },
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "extracts",
+        "folderPath": { "value": "@dataset().folderPath", "type": "Expression" }
+      }
+    }
+  }
+}

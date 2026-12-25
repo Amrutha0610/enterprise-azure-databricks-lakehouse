@@ -1,0 +1,23 @@
+# Generated data and tables
+/data/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Databricks bundle state
+.databricks/

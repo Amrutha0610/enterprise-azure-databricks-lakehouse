@@ -1,0 +1,16 @@
+{
+  "name": "ls_databricks",
+  "properties": {
+    "type": "AzureDatabricks",
+    "description": "Databricks workspace that runs the lakehouse job. Uses the factory's managed identity.",
+    "parameters": {
+      "workspaceUrl": { "type": "String" },
+      "workspaceResourceId": { "type": "String" }
+    },
+    "typeProperties": {
+      "domain": "@{linkedService().workspaceUrl}",
+      "authentication": "MSI",
+      "workspaceResourceId": "@{linkedService().workspaceResourceId}"
+    }
+  }
+}

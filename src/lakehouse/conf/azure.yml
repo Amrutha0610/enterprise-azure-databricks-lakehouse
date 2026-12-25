@@ -1,0 +1,11 @@
+# Azure Databricks on ADLS Gen2. The storage account is supplied at run time through
+# --root/--landing or LAKEHOUSE_ROOT/LAKEHOUSE_LANDING, so no account name is stored here.
+landing: null
+root: null
+max_quarantine_ratio: 0.05
+gate_min_rows: 100
+max_incremental_dates: 366
+vacuum_retention_hours: 168
+# Cluster-level settings belong in databricks.yml; only session settings go here.
+spark:
+  spark.sql.shuffle.partitions: auto

@@ -1,0 +1,9 @@
+{
+  "name": "ls_source_storage",
+  "properties": {
+    "type": "AzureBlobFS",
+    "description": "Storage account where source systems drop their daily extracts. Uses the factory's managed identity.",
+    "parameters": { "accountName": { "type": "String" } },
+    "typeProperties": { "url": "https://@{linkedService().accountName}.dfs.core.windows.net" }
+  }
+}

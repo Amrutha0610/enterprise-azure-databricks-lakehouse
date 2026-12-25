@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retail-lakehouse"
+version = "0.1.0"
+description = "Medallion lakehouse with CDC, SCD2, schema evolution and data quality gates on Spark and Delta Lake"
+readme = "README.md"
+requires-python = ">=3.10"
+# Spark and Delta are extras: Databricks supplies its own builds of both.
+dependencies = ["PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+local = ["pyspark>=3.5.3,<3.6", "delta-spark>=3.3,<3.4"]
+dev = ["pytest>=8,<9", "pytest-cov>=5,<7", "ruff>=0.8,<1"]
+
+[project.scripts]
+lakehouse = "lakehouse.cli:main"
+lakehouse_job = "lakehouse.cli:entrypoint"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lakehouse = ["conf/*.yml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra"
+markers = ["spark: needs a local Spark session (slower)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM"]

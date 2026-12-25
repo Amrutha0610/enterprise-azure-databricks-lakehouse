@@ -1,0 +1,67 @@
+resources:
+  jobs:
+    lakehouse_daily:
+      name: retail-lakehouse-daily
+      description: Bronze, Silver and Gold refresh. Started by the Data Factory pipeline.
+      max_concurrent_runs: 1
+      parameters:
+        - name: run_id
+          default: "{{job.run_id}}"
+      job_clusters: &clusters
+        - job_cluster_key: single_node
+          new_cluster:
+            spark_version: 16.4.x-scala2.12
+            node_type_id: ${var.node_type}
+            num_workers: 0
+            data_security_mode: SINGLE_USER
+            spark_conf:
+              spark.databricks.cluster.profile: singleNode
+              spark.master: "local[*]"
+            custom_tags:
+              ResourceClass: SingleNode
+            spark_env_vars:
+              LAKEHOUSE_LANDING: abfss://lake@${var.storage_account}.dfs.core.windows.net/landing
+              LAKEHOUSE_ROOT: abfss://lake@${var.storage_account}.dfs.core.windows.net/tables
+      tasks:
+        - task_key: bronze
+          job_cluster_key: single_node
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          python_wheel_task: &wheel
+            package_name: retail-lakehouse
+            entry_point: lakehouse_job
+            parameters: [run, --env, azure, --stage, bronze, --run-id, "{{job.parameters.run_id}}"]
+          libraries: &libraries
+            - whl: ../../dist/*.whl
+        # No automatic retry: a quality gate failure needs a person, not another attempt.
+        - task_key: silver
+          depends_on: [{ task_key: bronze }]
+          job_cluster_key: single_node
+          python_wheel_task:
+            <<: *wheel
+            parameters: [run, --env, azure, --stage, silver, --run-id, "{{job.parameters.run_id}}"]
+          libraries: *libraries
+        - task_key: gold
+          depends_on: [{ task_key: silver }]
+          job_cluster_key: single_node
+          python_wheel_task:
+            <<: *wheel
+            parameters: [run, --env, azure, --stage, gold, --run-id, "{{job.parameters.run_id}}"]
+          libraries: *libraries
+
+    lakehouse_maintenance:
+      name: retail-lakehouse-maintenance
+      description: Weekly OPTIMIZE and VACUUM.
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 0 5 ? * SUN"
+        timezone_id: UTC
+        pause_status: PAUSED
+      job_clusters: *clusters
+      tasks:
+        - task_key: maintain
+          job_cluster_key: single_node
+          python_wheel_task:
+            <<: *wheel
+            parameters: [maintain, --env, azure]
+          libraries: *libraries

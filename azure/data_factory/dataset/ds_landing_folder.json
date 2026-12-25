@@ -1,0 +1,22 @@
+{
+  "name": "ds_landing_folder",
+  "properties": {
+    "type": "Binary",
+    "linkedServiceName": {
+      "referenceName": "ls_lake_storage",
+      "type": "LinkedServiceReference",
+      "parameters": { "accountName": "@dataset().accountName" }
+    },
+    "parameters": {
+      "accountName": { "type": "String" },
+      "folderPath": { "type": "String" }
+    },
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "lake",
+        "folderPath": { "value": "@concat('landing/', dataset().folderPath)", "type": "Expression" }
+      }
+    }
+  }
+}
